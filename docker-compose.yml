@@ -5,12 +5,12 @@ services:
     image: postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ashokasec
-      POSTGRES_PASSWORD: ashokasec
+      POSTGRES_USER: waitlist
+      POSTGRES_PASSWORD: waitlist
       POSTGRES_DB: waitlist-db
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - 5432:5432
+      - 127.0.0.1:5432:5432
     volumes:
       - postgres-data:/var/lib/postgresql/data
 

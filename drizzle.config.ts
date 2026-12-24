@@ -1,11 +1,8 @@
-import env from "@/lib/env";
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
-  out: "./server/db/migration",
+  out: "./drizzle",
   schema: "./app/_db/email-schema.ts",
   dialect: "postgresql",
-  dbCredentials: {
-    url: env.DATABASE_URL,
-  },
+  dbCredentials: { url: process.env.DATABASE_URL ?? "" },
 });

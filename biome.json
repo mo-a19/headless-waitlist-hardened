@@ -7,7 +7,15 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "ignore": ["dist", ".next", "node_modules", "components/ui"]
+    "ignore": [
+      "dist",
+      ".next",
+      "node_modules",
+      "components/ui",
+      "next-env.d.ts",
+      ".data",
+      "drizzle"
+    ]
   },
   "formatter": {
     "enabled": true,
