@@ -7,7 +7,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 
 const port = Number(process.env.LOCAL_DB_PORT ?? 5432);
 mkdirSync(".data", { recursive: true });
-const client = new PGlite(".data/waitlist");
+const client = new PGlite(process.env.LOCAL_DB_PATH ?? ".data/waitlist");
 await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
 const server = new PGLiteSocketServer({
   db: client,
