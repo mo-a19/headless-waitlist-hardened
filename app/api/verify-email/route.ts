@@ -1,41 +1,27 @@
-import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import env from "@/lib/env";
-import { EMAIL_VERIFICATION } from "@/lib/constants";
-import { notFound } from "next/navigation";
 import db from "@/app/_db/db";
-import { emailTable } from "@/app/_db/email-schema";
-import { eq } from "drizzle-orm";
+import env from "@/lib/env";
+import { readVerificationToken } from "@/lib/tokens";
+import { confirmEmail } from "@/lib/waitlist";
+import { NextResponse } from "next/server";
+
+const goTo = (result: "success" | "invalid" | "error") =>
+  NextResponse.redirect(
+    new URL(`/email-verified?result=${result}`, env.NEXT_PUBLIC_APP_URL),
+  );
 
 export const GET = async (req: Request) => {
-  if (!EMAIL_VERIFICATION) {
-    return notFound();
+  if (!env.EMAIL_VERIFICATION) {
+    return NextResponse.json({ message: "Not found" }, { status: 404 });
   }
 
-  const url = new URL(req.url);
-  const token = url.searchParams.get("token");
-
-  if (!token || token.trim() === "") {
-    return NextResponse.json(
-      { message: "Invalid verification link." },
-      { status: 400 },
-    );
-  }
+  const token = new URL(req.url).searchParams.get("token") ?? "";
+  const email = readVerificationToken(token, env.JWT_SECRET as string);
+  if (!email) return goTo("invalid");
 
   try {
-    // biome-ignore lint/style/noNonNullAssertion: verified statically
-    const result = jwt.verify(token, env.JWT_SECRET!) as { email: string };
-    await db
-      .update(emailTable)
-      .set({ verifiedAt: new Date() })
-      .where(eq(emailTable.email, result.email));
-    return NextResponse.redirect(
-      `${env.NEXT_PUBLIC_APP_URL}/email-verified?email=${result.email}`,
-    );
-  } catch (err) {
-    return NextResponse.json(
-      { message: "Invalid or expired token." },
-      { status: 401 },
-    );
+    return goTo((await confirmEmail(db, email)) ? "success" : "invalid");
+  } catch (error) {
+    console.error("Verification failed:", error);
+    return goTo("error");
   }
 };

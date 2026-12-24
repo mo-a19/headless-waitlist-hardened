@@ -1,22 +1,23 @@
 import arcjet, { createMiddleware, detectBot } from "@arcjet/next";
+import { NextResponse } from "next/server";
 import env from "./lib/env";
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // The signup route runs its own bot check. Mail programs open the
+  // confirmation link to scan it, so that route must not block bots.
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico).*)"],
 };
 
-const aj = arcjet({
-  key: env.ARCJET_KEY,
-  rules: [
-    detectBot({
-      mode: "LIVE",
-      allow: [
-        "CATEGORY:SEARCH_ENGINE", // Google, Bing, etc
-        "CATEGORY:PREVIEW", // Link previews e.g. Slack, Discord
-        // See the full list at https://arcjet.com/bot-list
-      ],
-    }),
-  ],
-});
-
-export default createMiddleware(aj);
+export default env.ARCJET_KEY
+  ? createMiddleware(
+      arcjet({
+        key: env.ARCJET_KEY,
+        rules: [
+          detectBot({
+            mode: "LIVE",
+            allow: ["CATEGORY:SEARCH_ENGINE", "CATEGORY:PREVIEW"],
+          }),
+        ],
+      }),
+    )
+  : () => NextResponse.next();

@@ -1,6 +1,6 @@
 "use client";
 
-import { emailSchema } from "@/app/_db/email-schema";
+import { emailSchema } from "@/lib/email-address";
 import { geistSans } from "@/lib/fonts";
 import { type FormEvent, useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
@@ -22,8 +22,7 @@ export default function EmailForm() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    const validation = emailSchema.safeParse({ email: "ashoka@gmail.com" });
-    console.log(validation);
+    const validation = emailSchema.safeParse({ email });
     if (!validation.success) {
       toast.error(validation.error.issues[0]?.message || "Invalid email");
       return;
@@ -41,18 +40,12 @@ export default function EmailForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 400) {
-          toast.error(data.message || "Invalid email.");
-        } else if (res.status === 403) {
-          toast.error("Too many requests. Try later.");
-        } else {
-          toast.error("Something went wrong. Please retry.");
-        }
+        toast.error(data.message || "Something went wrong. Please retry.");
         return;
       }
 
-      localStorage.setItem(LOCAL_STORAGE_KEY, email);
-      setSubmittedEmail(email);
+      localStorage.setItem(LOCAL_STORAGE_KEY, validation.data.email);
+      setSubmittedEmail(validation.data.email);
       setEmail("");
     } catch (err) {
       console.error(err);
@@ -94,6 +87,8 @@ export default function EmailForm() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               type="email"
+              aria-label="Email address"
+              autoComplete="email"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
